@@ -1,0 +1,1116 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package com.prophet.gestordechaves.presentation;
+
+import static com.mysql.cj.conf.PropertyKey.logger;
+import com.prophet.gestordechaves.persistence.dao.LaboratorioDAO;
+import com.prophet.gestordechaves.persistence.dao.RegistroDAO;
+import com.prophet.gestordechaves.persistence.dao.UsuarioDAO;
+import com.prophet.gestordechaves.business.model.Laboratorio;
+import com.prophet.gestordechaves.business.model.Registro;
+import com.prophet.gestordechaves.business.model.Usuario;
+import com.prophet.gestordechaves.business.service.ChaveService;
+import com.prophet.gestordechaves.business.service.RegistroService;
+import com.prophet.gestordechaves.business.service.UsuarioService;
+import java.awt.CardLayout;
+import java.awt.Component;
+import java.awt.Container;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;  
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ *
+ * @author rober
+ */
+public class Principal extends javax.swing.JFrame {
+    
+    private CardLayout cardLayout;
+    private String idLab;
+    private Usuario usuarioLogado;
+    /**
+     * Creates new form NewJFrame
+     */
+    public Principal(Usuario u) {
+        initComponents();
+        this.usuarioLogado = u;
+        atualizarIconesChaves();
+        if (!usuarioLogado.getTipo().equalsIgnoreCase("ADM")) {
+            BotaoAdmCadastrar.setVisible(false);
+        }
+        // Define o CardLayout primeiro
+        cardLayout = new CardLayout();
+        getContentPane().setLayout(cardLayout);
+
+        // Adiciona os painéis com os respectivos nomes
+        getContentPane().add(PrincipalUsuarioPainelBase, "principal");
+
+        getContentPane().add(SolicitacaoPainelBase, "solicitacao");
+        getContentPane().add(DevolucaoPainelBase, "devolucao");
+        getContentPane().add(CadastroPainel, "cadastrar");
+        getContentPane().add(RegistrosPainelBase, "registros");
+
+        // Mostra a tela principal inicialmente
+
+        cardLayout.show(getContentPane(), "principal");
+    }
+    
+    public void acaoChave(){
+    ChaveService chaveServ = new ChaveService();
+        
+        boolean disponivel = chaveServ.chaveDisponivel(idLab);
+        if (disponivel) {
+
+            cardLayout.show(getContentPane(), "solicitacao");
+
+        } else {
+            cardLayout.show(getContentPane(), "devolucao");
+        }
+
+}
+    
+    public void carregarRegistros() {
+    DefaultTableModel model = (DefaultTableModel) TabelaRegistros.getModel();
+    model.setRowCount(0); // limpa a tabela
+
+    RegistroService regService = new RegistroService();
+    
+
+    try {
+        List<Registro> registros = regService.listarTodos();
+
+        for (Registro r : registros) {
+            model.addRow(new Object[]{
+                r.getLaboratorio().getNome(),
+                r.getHoraSolicitacao(),
+                r.getSolicitante().getNome(),
+                r.getHoraDevolucao(),
+                (r.getDevolvedor() != null) ? r.getDevolvedor().getNome() : "-"
+            });
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+        JOptionPane.showMessageDialog(this, "Erro ao carregar registros: " + e.getMessage());
+    }
+}
+    
+    public void voltarParaHome() {
+    CardLayout layout = (CardLayout) getContentPane().getLayout();
+    layout.show(getContentPane(), "principal");
+}
+    
+    private void atualizarIcone(JButton botao, boolean disponivel) {
+        String caminho = "../assets/" + (disponivel ? "ChaveLabOn64px.png" : "ChaveLabOff64px.png");
+        ImageIcon icone = new ImageIcon(getClass().getResource(caminho));
+        botao.setIcon(icone);
+    }
+    private void atualizarIconesChaves() {
+        RegistroDAO r = new RegistroDAO();
+        atualizarIcone(botaoChaveAlimentacao, r.chaveDisponivel("1"));
+        atualizarIcone(botaoChaveEngenharia, r.chaveDisponivel("2"));
+        atualizarIcone(botaoChaveInformatica, r.chaveDisponivel("3"));
+        atualizarIcone(botaoChaveQuimica, r.chaveDisponivel("4"));
+        atualizarIcone(botaoChaveQuimica2, r.chaveDisponivel("5"));
+        atualizarIcone(botaoChaveAgropecuaria, r.chaveDisponivel("6"));
+        atualizarIcone(botaoChaveLab3, r.chaveDisponivel("7"));
+        atualizarIcone(botaoChaveLab5, r.chaveDisponivel("8"));
+        atualizarIcone(botaoChaveLab7, r.chaveDisponivel("9"));
+        atualizarIcone(botaoChaveRecursosPesqueiros, r.chaveDisponivel("10"));
+        atualizarIcone(botaoChaveHardware, r.chaveDisponivel("11"));
+    }
+        
+    
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        RegistrosPainelBase = new javax.swing.JPanel();
+        RegistrosPainel = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        TabelaRegistros = new javax.swing.JTable();
+        botaoHomeTabela = new javax.swing.JButton();
+        PrincipalUsuarioPainelBase = new javax.swing.JPanel();
+        PainelGridBotoesChave = new javax.swing.JPanel();
+        botaoChaveAlimentacao = new javax.swing.JButton();
+        botaoChaveEngenharia = new javax.swing.JButton();
+        botaoChaveInformatica = new javax.swing.JButton();
+        botaoChaveQuimica = new javax.swing.JButton();
+        botaoChaveQuimica2 = new javax.swing.JButton();
+        botaoChaveAgropecuaria = new javax.swing.JButton();
+        botaoChaveLab3 = new javax.swing.JButton();
+        botaoChaveLab5 = new javax.swing.JButton();
+        botaoChaveLab7 = new javax.swing.JButton();
+        botaoChaveRecursosPesqueiros = new javax.swing.JButton();
+        botaoChaveHardware = new javax.swing.JButton();
+        BotaoAdmCadastrar = new javax.swing.JButton();
+        BotaoRegistros = new javax.swing.JButton();
+        SolicitacaoPainelBase = new javax.swing.JPanel();
+        PanelSolicitar = new javax.swing.JPanel();
+        campoSoliNomeCompleto = new javax.swing.JTextField();
+        campoSoliMatricula = new javax.swing.JTextField();
+        botaoSoliPegar = new javax.swing.JButton();
+        botaoHomeSoli = new javax.swing.JButton();
+        DevolucaoPainelBase = new javax.swing.JPanel();
+        PanelDevolver = new javax.swing.JPanel();
+        campoDevoNomeCompleto = new javax.swing.JTextField();
+        campoDevoMatricula = new javax.swing.JTextField();
+        botaoDevoPegar = new javax.swing.JButton();
+        botaoHomeDevo = new javax.swing.JButton();
+        CadastroPainel = new javax.swing.JPanel();
+        PainelCadastro = new javax.swing.JPanel();
+        campoCadastroNome = new javax.swing.JTextField();
+        campoCadastroMatricula = new javax.swing.JTextField();
+        campoCadastroEmail = new javax.swing.JTextField();
+        campoCadastroSenha = new javax.swing.JPasswordField();
+        campoCadastroConfirmarSenha1 = new javax.swing.JPasswordField();
+        ComboTipoUsuario = new javax.swing.JComboBox<>();
+        BotaoCadastrar = new javax.swing.JButton();
+        botaoHomeCadastro = new javax.swing.JButton();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(new java.awt.CardLayout());
+
+        RegistrosPainelBase.setBackground(new java.awt.Color(255, 255, 255));
+        RegistrosPainelBase.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 100));
+
+        RegistrosPainel.setBackground(new java.awt.Color(255, 255, 255));
+        RegistrosPainel.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 204, 0)), "Registro", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 1, 36), new java.awt.Color(255, 153, 0))); // NOI18N
+        RegistrosPainel.setRequestFocusEnabled(false);
+        RegistrosPainel.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
+
+        jScrollPane1.setBackground(new java.awt.Color(255, 255, 255));
+        jScrollPane1.setBorder(null);
+        jScrollPane1.setRowHeaderView(null);
+
+        TabelaRegistros.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null},
+                {null, null, null, null, null}
+            },
+            new String [] {
+                "Laboratório", "Hora Solicitação", "Solicitante", "Hora Devolução", "Repositor"
+            }
+        ));
+        TabelaRegistros.setPreferredSize(new java.awt.Dimension(900, 400));
+        TabelaRegistros.setRowHeight(30);
+        TabelaRegistros.setSelectionBackground(new java.awt.Color(255, 255, 204));
+        TabelaRegistros.addComponentListener(new java.awt.event.ComponentAdapter() {
+            public void componentShown(java.awt.event.ComponentEvent evt) {
+                TabelaRegistrosComponentShown(evt);
+            }
+        });
+        jScrollPane1.setViewportView(TabelaRegistros);
+
+        RegistrosPainel.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 85, 978, 360));
+
+        botaoHomeTabela.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/Home32px.png"))); // NOI18N
+        botaoHomeTabela.setBorder(null);
+        botaoHomeTabela.setBorderPainted(false);
+        botaoHomeTabela.setContentAreaFilled(false);
+        botaoHomeTabela.setMaximumSize(new java.awt.Dimension(64, 64));
+        botaoHomeTabela.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoHomeTabelaActionPerformed(evt);
+            }
+        });
+        RegistrosPainel.add(botaoHomeTabela, new org.netbeans.lib.awtextra.AbsoluteConstraints(11, 47, -1, -1));
+
+        RegistrosPainelBase.add(RegistrosPainel);
+
+        getContentPane().add(RegistrosPainelBase, "card5");
+
+        PrincipalUsuarioPainelBase.setBackground(new java.awt.Color(255, 255, 255));
+        PrincipalUsuarioPainelBase.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 1, 1, 1, new java.awt.Color(255, 204, 0)));
+        PrincipalUsuarioPainelBase.setPreferredSize(new java.awt.Dimension(600, 800));
+
+        PainelGridBotoesChave.setBackground(new java.awt.Color(255, 255, 255));
+        PainelGridBotoesChave.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)), "  Relação de Chaves  ", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.TOP, new java.awt.Font("Cooper Black", 0, 36))); // NOI18N
+        PainelGridBotoesChave.setLayout(new java.awt.GridLayout(4, 5, 0, 10));
+
+        botaoChaveAlimentacao.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveAlimentacao.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveAlimentacao.setActionCommand("1");
+        botaoChaveAlimentacao.setBorder(null);
+        botaoChaveAlimentacao.setContentAreaFilled(false);
+        botaoChaveAlimentacao.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveAlimentacao.setLabel("Alimentação");
+        botaoChaveAlimentacao.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveAlimentacao.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveAlimentacaoActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveAlimentacao);
+
+        botaoChaveEngenharia.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveEngenharia.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveEngenharia.setText("Engenharia");
+        botaoChaveEngenharia.setBorder(null);
+        botaoChaveEngenharia.setContentAreaFilled(false);
+        botaoChaveEngenharia.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveEngenharia.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveEngenharia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveEngenhariaActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveEngenharia);
+
+        botaoChaveInformatica.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveInformatica.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveInformatica.setText("Informática");
+        botaoChaveInformatica.setBorder(null);
+        botaoChaveInformatica.setContentAreaFilled(false);
+        botaoChaveInformatica.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveInformatica.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveInformatica.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveInformaticaActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveInformatica);
+
+        botaoChaveQuimica.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveQuimica.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveQuimica.setText("Química I");
+        botaoChaveQuimica.setBorder(null);
+        botaoChaveQuimica.setContentAreaFilled(false);
+        botaoChaveQuimica.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveQuimica.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveQuimica.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveQuimicaActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveQuimica);
+
+        botaoChaveQuimica2.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveQuimica2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveQuimica2.setText("Química II");
+        botaoChaveQuimica2.setBorder(null);
+        botaoChaveQuimica2.setContentAreaFilled(false);
+        botaoChaveQuimica2.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveQuimica2.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveQuimica2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveQuimica2ActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveQuimica2);
+
+        botaoChaveAgropecuaria.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveAgropecuaria.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveAgropecuaria.setText("Agropecuária");
+        botaoChaveAgropecuaria.setBorder(null);
+        botaoChaveAgropecuaria.setContentAreaFilled(false);
+        botaoChaveAgropecuaria.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveAgropecuaria.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveAgropecuaria.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveAgropecuariaActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveAgropecuaria);
+
+        botaoChaveLab3.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveLab3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveLab3.setText("Lab 3");
+        botaoChaveLab3.setBorder(null);
+        botaoChaveLab3.setContentAreaFilled(false);
+        botaoChaveLab3.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveLab3.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveLab3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveLab3ActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveLab3);
+
+        botaoChaveLab5.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveLab5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveLab5.setText("Lab 5");
+        botaoChaveLab5.setBorder(null);
+        botaoChaveLab5.setContentAreaFilled(false);
+        botaoChaveLab5.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveLab5.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveLab5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveLab5ActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveLab5);
+
+        botaoChaveLab7.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveLab7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveLab7.setText("Lab 7");
+        botaoChaveLab7.setBorder(null);
+        botaoChaveLab7.setContentAreaFilled(false);
+        botaoChaveLab7.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveLab7.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveLab7.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveLab7ActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveLab7);
+
+        botaoChaveRecursosPesqueiros.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveRecursosPesqueiros.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveRecursosPesqueiros.setText("Recursos Pesqueiros");
+        botaoChaveRecursosPesqueiros.setBorder(null);
+        botaoChaveRecursosPesqueiros.setContentAreaFilled(false);
+        botaoChaveRecursosPesqueiros.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveRecursosPesqueiros.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveRecursosPesqueiros.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveRecursosPesqueirosActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveRecursosPesqueiros);
+
+        botaoChaveHardware.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        botaoChaveHardware.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/ChaveLabOn64px.png"))); // NOI18N
+        botaoChaveHardware.setText("Hardware");
+        botaoChaveHardware.setBorder(null);
+        botaoChaveHardware.setContentAreaFilled(false);
+        botaoChaveHardware.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        botaoChaveHardware.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        botaoChaveHardware.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoChaveHardwareActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(botaoChaveHardware);
+
+        BotaoAdmCadastrar.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        BotaoAdmCadastrar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/Add64px.png"))); // NOI18N
+        BotaoAdmCadastrar.setText("Cadastrar Usuário");
+        BotaoAdmCadastrar.setBorder(null);
+        BotaoAdmCadastrar.setBorderPainted(false);
+        BotaoAdmCadastrar.setContentAreaFilled(false);
+        BotaoAdmCadastrar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        BotaoAdmCadastrar.setIconTextGap(3);
+        BotaoAdmCadastrar.setInheritsPopupMenu(true);
+        BotaoAdmCadastrar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BotaoAdmCadastrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BotaoAdmCadastrarActionPerformed(evt);
+            }
+        });
+        PainelGridBotoesChave.add(BotaoAdmCadastrar);
+
+        BotaoRegistros.setFont(new java.awt.Font("Eras Medium ITC", 1, 24)); // NOI18N
+        BotaoRegistros.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/Livro64px.png"))); // NOI18N
+        BotaoRegistros.setBorder(null);
+        BotaoRegistros.setBorderPainted(false);
+        BotaoRegistros.setContentAreaFilled(false);
+        BotaoRegistros.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        BotaoRegistros.setIconTextGap(3);
+        BotaoRegistros.setInheritsPopupMenu(true);
+        BotaoRegistros.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BotaoRegistros.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BotaoRegistrosActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout PrincipalUsuarioPainelBaseLayout = new javax.swing.GroupLayout(PrincipalUsuarioPainelBase);
+        PrincipalUsuarioPainelBase.setLayout(PrincipalUsuarioPainelBaseLayout);
+        PrincipalUsuarioPainelBaseLayout.setHorizontalGroup(
+            PrincipalUsuarioPainelBaseLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PrincipalUsuarioPainelBaseLayout.createSequentialGroup()
+                .addGap(53, 53, 53)
+                .addComponent(PainelGridBotoesChave, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(40, 40, 40))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, PrincipalUsuarioPainelBaseLayout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(BotaoRegistros)
+                .addGap(77, 77, 77))
+        );
+        PrincipalUsuarioPainelBaseLayout.setVerticalGroup(
+            PrincipalUsuarioPainelBaseLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PrincipalUsuarioPainelBaseLayout.createSequentialGroup()
+                .addGap(78, 78, 78)
+                .addComponent(BotaoRegistros)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(PainelGridBotoesChave, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(48, 48, 48))
+        );
+
+        getContentPane().add(PrincipalUsuarioPainelBase, "card2");
+
+        SolicitacaoPainelBase.setBackground(new java.awt.Color(255, 255, 255));
+        java.awt.FlowLayout flowLayout1 = new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 50);
+        flowLayout1.setAlignOnBaseline(true);
+        SolicitacaoPainelBase.setLayout(flowLayout1);
+
+        PanelSolicitar.setBackground(new java.awt.Color(255, 255, 255));
+        PanelSolicitar.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 204, 0)), "Solicitação", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.TOP, new java.awt.Font("Cooper Black", 0, 36), new java.awt.Color(255, 153, 0))); // NOI18N
+
+        campoSoliNomeCompleto.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoSoliNomeCompleto.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)), "Nome Completo", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+        campoSoliNomeCompleto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoSoliNomeCompletoActionPerformed(evt);
+            }
+        });
+
+        campoSoliMatricula.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoSoliMatricula.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)), "Código de Cadastro", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+        campoSoliMatricula.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoSoliMatriculaActionPerformed(evt);
+            }
+        });
+
+        botaoSoliPegar.setBackground(new java.awt.Color(255, 204, 0));
+        botaoSoliPegar.setFont(new java.awt.Font("Century Gothic", 1, 18)); // NOI18N
+        botaoSoliPegar.setForeground(new java.awt.Color(255, 153, 0));
+        botaoSoliPegar.setText("Pegar");
+        botaoSoliPegar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 204, 0)));
+        botaoSoliPegar.setContentAreaFilled(false);
+        botaoSoliPegar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoSoliPegarActionPerformed(evt);
+            }
+        });
+
+        botaoHomeSoli.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/Home32px.png"))); // NOI18N
+        botaoHomeSoli.setBorder(null);
+        botaoHomeSoli.setBorderPainted(false);
+        botaoHomeSoli.setContentAreaFilled(false);
+        botaoHomeSoli.setMaximumSize(new java.awt.Dimension(64, 64));
+        botaoHomeSoli.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoHomeSoliActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout PanelSolicitarLayout = new javax.swing.GroupLayout(PanelSolicitar);
+        PanelSolicitar.setLayout(PanelSolicitarLayout);
+        PanelSolicitarLayout.setHorizontalGroup(
+            PanelSolicitarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PanelSolicitarLayout.createSequentialGroup()
+                .addGroup(PanelSolicitarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(PanelSolicitarLayout.createSequentialGroup()
+                        .addGap(153, 153, 153)
+                        .addGroup(PanelSolicitarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(campoSoliMatricula, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(campoSoliNomeCompleto, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(PanelSolicitarLayout.createSequentialGroup()
+                        .addGap(203, 203, 203)
+                        .addComponent(botaoSoliPegar, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(PanelSolicitarLayout.createSequentialGroup()
+                        .addGap(17, 17, 17)
+                        .addComponent(botaoHomeSoli, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(153, Short.MAX_VALUE))
+        );
+        PanelSolicitarLayout.setVerticalGroup(
+            PanelSolicitarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PanelSolicitarLayout.createSequentialGroup()
+                .addGap(49, 49, 49)
+                .addComponent(botaoHomeSoli, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(106, 106, 106)
+                .addComponent(campoSoliNomeCompleto, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(27, 27, 27)
+                .addComponent(campoSoliMatricula, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoSoliPegar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(187, Short.MAX_VALUE))
+        );
+
+        SolicitacaoPainelBase.add(PanelSolicitar);
+
+        getContentPane().add(SolicitacaoPainelBase, "card3");
+
+        DevolucaoPainelBase.setBackground(new java.awt.Color(255, 255, 255));
+        java.awt.FlowLayout flowLayout2 = new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 50);
+        flowLayout2.setAlignOnBaseline(true);
+        DevolucaoPainelBase.setLayout(flowLayout2);
+
+        PanelDevolver.setBackground(new java.awt.Color(255, 255, 255));
+        PanelDevolver.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 204, 0)), "Devolução", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.TOP, new java.awt.Font("Cooper Black", 0, 36), new java.awt.Color(255, 153, 0))); // NOI18N
+
+        campoDevoNomeCompleto.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoDevoNomeCompleto.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)), "Nome Completo", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+        campoDevoNomeCompleto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoDevoNomeCompletoActionPerformed(evt);
+            }
+        });
+
+        campoDevoMatricula.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoDevoMatricula.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)), "Código de Cadastro", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+        campoDevoMatricula.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoDevoMatriculaActionPerformed(evt);
+            }
+        });
+
+        botaoDevoPegar.setBackground(new java.awt.Color(255, 204, 0));
+        botaoDevoPegar.setFont(new java.awt.Font("Century Gothic", 1, 18)); // NOI18N
+        botaoDevoPegar.setForeground(new java.awt.Color(255, 153, 0));
+        botaoDevoPegar.setText("Devolver");
+        botaoDevoPegar.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 204, 0)));
+        botaoDevoPegar.setContentAreaFilled(false);
+        botaoDevoPegar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoDevoPegarActionPerformed(evt);
+            }
+        });
+
+        botaoHomeDevo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/Home32px.png"))); // NOI18N
+        botaoHomeDevo.setBorder(null);
+        botaoHomeDevo.setBorderPainted(false);
+        botaoHomeDevo.setContentAreaFilled(false);
+        botaoHomeDevo.setMaximumSize(new java.awt.Dimension(64, 64));
+        botaoHomeDevo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoHomeDevoActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout PanelDevolverLayout = new javax.swing.GroupLayout(PanelDevolver);
+        PanelDevolver.setLayout(PanelDevolverLayout);
+        PanelDevolverLayout.setHorizontalGroup(
+            PanelDevolverLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PanelDevolverLayout.createSequentialGroup()
+                .addGroup(PanelDevolverLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(PanelDevolverLayout.createSequentialGroup()
+                        .addGap(153, 153, 153)
+                        .addGroup(PanelDevolverLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(campoDevoMatricula, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(campoDevoNomeCompleto, javax.swing.GroupLayout.PREFERRED_SIZE, 193, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(PanelDevolverLayout.createSequentialGroup()
+                        .addGap(203, 203, 203)
+                        .addComponent(botaoDevoPegar, javax.swing.GroupLayout.PREFERRED_SIZE, 89, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(PanelDevolverLayout.createSequentialGroup()
+                        .addGap(22, 22, 22)
+                        .addComponent(botaoHomeDevo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(153, Short.MAX_VALUE))
+        );
+        PanelDevolverLayout.setVerticalGroup(
+            PanelDevolverLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PanelDevolverLayout.createSequentialGroup()
+                .addGap(48, 48, 48)
+                .addComponent(botaoHomeDevo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(98, 98, 98)
+                .addComponent(campoDevoNomeCompleto, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(27, 27, 27)
+                .addComponent(campoDevoMatricula, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(botaoDevoPegar, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(196, Short.MAX_VALUE))
+        );
+
+        DevolucaoPainelBase.add(PanelDevolver);
+
+        getContentPane().add(DevolucaoPainelBase, "card3");
+
+        CadastroPainel.setBackground(new java.awt.Color(255, 255, 255));
+        CadastroPainel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 5, 35));
+
+        PainelCadastro.setBackground(new java.awt.Color(255, 255, 255));
+        PainelCadastro.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(255, 204, 0)), "Cadastrar Usuario", javax.swing.border.TitledBorder.CENTER, javax.swing.border.TitledBorder.TOP, new java.awt.Font("Eras Bold ITC", 0, 24), new java.awt.Color(255, 153, 0))); // NOI18N
+
+        campoCadastroNome.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoCadastroNome.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)), "Nome Completo", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+        campoCadastroNome.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoCadastroNomeActionPerformed(evt);
+            }
+        });
+
+        campoCadastroMatricula.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoCadastroMatricula.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)), "Código de Cadastro", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+        campoCadastroMatricula.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoCadastroMatriculaActionPerformed(evt);
+            }
+        });
+
+        campoCadastroEmail.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoCadastroEmail.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(204, 204, 204)), "E-mail", javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION, javax.swing.border.TitledBorder.DEFAULT_POSITION, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+        campoCadastroEmail.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                campoCadastroEmailActionPerformed(evt);
+            }
+        });
+
+        campoCadastroSenha.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoCadastroSenha.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)), "Senha", javax.swing.border.TitledBorder.LEFT, javax.swing.border.TitledBorder.TOP, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+
+        campoCadastroConfirmarSenha1.setFont(new java.awt.Font("Century Gothic", 0, 12)); // NOI18N
+        campoCadastroConfirmarSenha1.setToolTipText("");
+        campoCadastroConfirmarSenha1.setBorder(javax.swing.BorderFactory.createTitledBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(153, 153, 153)), "Confirmação de Senha", javax.swing.border.TitledBorder.LEFT, javax.swing.border.TitledBorder.TOP, new java.awt.Font("Century Gothic", 0, 12), new java.awt.Color(153, 153, 153))); // NOI18N
+
+        ComboTipoUsuario.setForeground(new java.awt.Color(102, 102, 102));
+        ComboTipoUsuario.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Tipo de Cadastro", "Administrador", "Funcionario", "Aluno" }));
+        ComboTipoUsuario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ComboTipoUsuarioActionPerformed(evt);
+            }
+        });
+
+        BotaoCadastrar.setBackground(new java.awt.Color(255, 153, 0));
+        BotaoCadastrar.setFont(new java.awt.Font("Century Gothic", 1, 18)); // NOI18N
+        BotaoCadastrar.setForeground(new java.awt.Color(255, 255, 255));
+        BotaoCadastrar.setText("Cadastrar");
+        BotaoCadastrar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BotaoCadastrarActionPerformed(evt);
+            }
+        });
+
+        botaoHomeCadastro.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/prophet/gestordechaves/assets/Home32px.png"))); // NOI18N
+        botaoHomeCadastro.setBorder(null);
+        botaoHomeCadastro.setBorderPainted(false);
+        botaoHomeCadastro.setContentAreaFilled(false);
+        botaoHomeCadastro.setMaximumSize(new java.awt.Dimension(64, 64));
+        botaoHomeCadastro.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                botaoHomeCadastroActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout PainelCadastroLayout = new javax.swing.GroupLayout(PainelCadastro);
+        PainelCadastro.setLayout(PainelCadastroLayout);
+        PainelCadastroLayout.setHorizontalGroup(
+            PainelCadastroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelCadastroLayout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(PainelCadastroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addComponent(ComboTipoUsuario, 0, 193, Short.MAX_VALUE)
+                    .addComponent(campoCadastroMatricula, javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(campoCadastroEmail, javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(campoCadastroNome, javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(campoCadastroSenha, javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(campoCadastroConfirmarSenha1))
+                .addGap(60, 60, 60))
+            .addGroup(PainelCadastroLayout.createSequentialGroup()
+                .addGroup(PainelCadastroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(PainelCadastroLayout.createSequentialGroup()
+                        .addGap(100, 100, 100)
+                        .addComponent(BotaoCadastrar))
+                    .addGroup(PainelCadastroLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(botaoHomeCadastro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(106, Short.MAX_VALUE))
+        );
+        PainelCadastroLayout.setVerticalGroup(
+            PainelCadastroLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(PainelCadastroLayout.createSequentialGroup()
+                .addGap(21, 21, 21)
+                .addComponent(botaoHomeCadastro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(campoCadastroNome, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(campoCadastroMatricula, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(campoCadastroEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(campoCadastroSenha, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(campoCadastroConfirmarSenha1, javax.swing.GroupLayout.PREFERRED_SIZE, 50, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(ComboTipoUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(26, 26, 26)
+                .addComponent(BotaoCadastrar, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(35, Short.MAX_VALUE))
+        );
+
+        CadastroPainel.add(PainelCadastro);
+
+        getContentPane().add(CadastroPainel, "card5");
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void botaoChaveAlimentacaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveAlimentacaoActionPerformed
+        this.idLab = "1";
+        //System.out.println("Pressionado");
+        
+        this.acaoChave();
+        
+        
+    }//GEN-LAST:event_botaoChaveAlimentacaoActionPerformed
+
+    private void botaoChaveEngenhariaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveEngenhariaActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "2";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveEngenhariaActionPerformed
+
+    private void botaoChaveInformaticaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveInformaticaActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "3";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveInformaticaActionPerformed
+
+    private void botaoChaveQuimicaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveQuimicaActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "4";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveQuimicaActionPerformed
+
+    private void botaoChaveQuimica2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveQuimica2ActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "5";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveQuimica2ActionPerformed
+
+    private void botaoChaveAgropecuariaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveAgropecuariaActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "6";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveAgropecuariaActionPerformed
+
+    private void botaoChaveLab3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveLab3ActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "7";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveLab3ActionPerformed
+
+    private void botaoChaveLab5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveLab5ActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "8";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveLab5ActionPerformed
+
+    private void botaoChaveLab7ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveLab7ActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "9";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveLab7ActionPerformed
+
+    private void botaoChaveRecursosPesqueirosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveRecursosPesqueirosActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "10";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveRecursosPesqueirosActionPerformed
+
+    private void botaoChaveHardwareActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoChaveHardwareActionPerformed
+        // TODO add your handling code here:
+        this.idLab = "11";
+        //System.out.println("Pressionado");
+        this.acaoChave();
+
+    }//GEN-LAST:event_botaoChaveHardwareActionPerformed
+
+    private void BotaoAdmCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BotaoAdmCadastrarActionPerformed
+        // TODO add your handling code here:
+        cardLayout.show(getContentPane(), "cadastrar");
+    }//GEN-LAST:event_BotaoAdmCadastrarActionPerformed
+
+    private void campoSoliNomeCompletoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoSoliNomeCompletoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_campoSoliNomeCompletoActionPerformed
+
+    private void campoSoliMatriculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoSoliMatriculaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_campoSoliMatriculaActionPerformed
+
+    private void botaoSoliPegarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoSoliPegarActionPerformed
+        // TODO add your handling code here:
+        try {
+            String nome = campoSoliNomeCompleto.getText().trim();
+            String matriculaTXT = campoSoliMatricula.getText().trim();
+
+            if (nome.isEmpty() || matriculaTXT.isEmpty()){
+                JOptionPane.showMessageDialog(this, "Preencha todos os campos!");
+                return;
+            }
+            UsuarioService usuServ = new UsuarioService();
+            
+            Usuario usuario = usuServ.pegarUsuario(nome, matriculaTXT);
+
+            if (usuario == null) {
+                JOptionPane.showMessageDialog(this, "Usuário não encontrado!");
+                return;
+            }
+            LaboratorioDAO labDAOTemp = new LaboratorioDAO();
+
+            //System.out.println("ID:lab: "+idLab);
+
+            Laboratorio lab = labDAOTemp.pegarLab(idLab);
+
+            //System.out.println("id labor"+lab.getId());
+            //System.out.println("nome labor"+lab.getNome());
+            //System.out.println("email "+usuario.getEmail());
+            //System.out.println("mat"+usuario.getMatricula());
+            //System.out.println(""+usuario.getNome());
+            //System.out.println("");
+
+            Registro registro = new Registro(usuario,lab,LocalDateTime.now());
+            System.out.println(">>>>"+registro.getLaboratorio().getId());
+            RegistroDAO RegistroTEMP = new RegistroDAO();
+            int idL = Integer.parseInt(idLab);
+            boolean registroAceito  = RegistroTEMP.registrarSolicitacao(registro,idL);
+
+            if (registroAceito){
+                JOptionPane.showMessageDialog(this, "Solicitação registrada com sucesso!");
+                campoSoliNomeCompleto.setText("");
+                campoSoliMatricula.setText("");
+                cardLayout.show(getContentPane(), "principal");
+                atualizarIconesChaves();
+            }
+            else{
+                JOptionPane.showMessageDialog(this, "Erro ao registrar solicitação.");
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Erro ao registrar solicitação.");
+        } catch (Exception ex) {
+            System.getLogger(Principal.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+    }//GEN-LAST:event_botaoSoliPegarActionPerformed
+
+    private void campoDevoNomeCompletoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoDevoNomeCompletoActionPerformed
+        // TODO add your handling code here:
+
+    }//GEN-LAST:event_campoDevoNomeCompletoActionPerformed
+
+    private void campoDevoMatriculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoDevoMatriculaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_campoDevoMatriculaActionPerformed
+
+    private void botaoDevoPegarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoDevoPegarActionPerformed
+        // TODO add your handling code here:
+        try {
+            String nome = campoDevoNomeCompleto.getText().trim();
+            String matriculaTXT = campoDevoMatricula.getText().trim();
+
+            if (nome.isEmpty() || matriculaTXT.isEmpty()){
+                JOptionPane.showMessageDialog(this, "Preencha todos os campos!");
+                return;
+            }
+            UsuarioService usuServ = new UsuarioService();
+            
+            Usuario usuario = usuServ.pegarUsuario(nome, matriculaTXT);
+
+            if (usuario == null) {
+                JOptionPane.showMessageDialog(this, "Usuário não encontrado!");
+                return;
+            }
+            LaboratorioDAO labDAOTemp = new LaboratorioDAO();
+
+            //System.out.println("ID:lab: "+idLab);
+
+            Laboratorio lab = labDAOTemp.pegarLab(idLab);
+
+            //System.out.println("id labor"+lab.getId());
+            //System.out.println("nome labor"+lab.getNome());
+            //System.out.println("email "+usuario.getEmail());
+            //System.out.println("mat"+usuario.getMatricula());
+            //System.out.println(""+usuario.getNome());
+            //System.out.println("");
+
+            Registro registro = new Registro(usuario,lab,LocalDateTime.now());
+            //System.out.println(">>>>"+registro.getLaboratorio().getId());
+
+            RegistroDAO RegistroTEMP = new RegistroDAO();
+            int idL = Integer.parseInt(idLab);
+            boolean registroAceito  = RegistroTEMP.registrarDevolucao(registro,idL);
+
+            if (registroAceito){
+                JOptionPane.showMessageDialog(this, "Devolção registrada com sucesso!");
+                campoDevoNomeCompleto.setText("");
+                campoDevoMatricula.setText("");
+                cardLayout.show(getContentPane(), "principal");
+                atualizarIconesChaves();
+            }
+            else{
+                JOptionPane.showMessageDialog(this, "Erro ao conectar banco de dados.");
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Erro ao ao achar.");
+
+        } catch (Exception ex) {
+            System.getLogger(Principal.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+    }//GEN-LAST:event_botaoDevoPegarActionPerformed
+
+    private void campoCadastroNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoCadastroNomeActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_campoCadastroNomeActionPerformed
+
+    private void campoCadastroMatriculaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoCadastroMatriculaActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_campoCadastroMatriculaActionPerformed
+
+    private void campoCadastroEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_campoCadastroEmailActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_campoCadastroEmailActionPerformed
+
+    private void BotaoCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BotaoCadastrarActionPerformed
+        try {
+            // TODO add your handling code here:
+            UsuarioService usuServ = new UsuarioService();
+            usuServ.cadastrarUsuario(campoCadastroNome.getText(),campoCadastroMatricula.getText(),campoCadastroEmail.getText(),String.valueOf(campoCadastroSenha.getPassword()),String.valueOf(ComboTipoUsuario.getSelectedItem()));
+
+                JOptionPane.showMessageDialog(this,"CADASTRO EFETUADO COM SUCESSO");
+                //limpar campos ao cadastrar
+
+        } catch (SQLException ex) {
+            System.getLogger(Principal.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            
+            JOptionPane.showMessageDialog(this,"ERRO AO CADASTRAR");
+        }
+    }//GEN-LAST:event_BotaoCadastrarActionPerformed
+ 
+    private void ComboTipoUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ComboTipoUsuarioActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_ComboTipoUsuarioActionPerformed
+
+    private void botaoHomeSoliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoHomeSoliActionPerformed
+        // TODO add your handling code here:
+    Component comp = (Component) evt.getSource(); // evt é o ActionEvent do método
+    Principal frame = (Principal) SwingUtilities.getAncestorOfClass(Principal.class, comp);
+    if (frame != null) {
+        frame.voltarParaHome();
+    }
+    }//GEN-LAST:event_botaoHomeSoliActionPerformed
+
+    private void botaoHomeDevoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoHomeDevoActionPerformed
+        // TODO add your handling code here:
+        Component comp = (Component) evt.getSource(); // evt é o ActionEvent do método
+        Principal frame = (Principal) SwingUtilities.getAncestorOfClass(Principal.class, comp);
+        if (frame != null) {
+            frame.voltarParaHome();
+        }
+    }//GEN-LAST:event_botaoHomeDevoActionPerformed
+
+    private void botaoHomeCadastroActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoHomeCadastroActionPerformed
+        // TODO add your handling code here:
+        Component comp = (Component) evt.getSource(); // evt é o ActionEvent do método
+        Principal frame = (Principal) SwingUtilities.getAncestorOfClass(Principal.class, comp);
+        if (frame != null) {
+            frame.voltarParaHome();
+}
+        
+    }//GEN-LAST:event_botaoHomeCadastroActionPerformed
+
+    private void botaoHomeTabelaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_botaoHomeTabelaActionPerformed
+        // TODO add your handling code here:
+        Component comp = (Component) evt.getSource(); // evt é o ActionEvent do método
+        Principal frame = (Principal) SwingUtilities.getAncestorOfClass(Principal.class, comp);
+        if (frame != null) {
+            frame.voltarParaHome();
+        }
+    }//GEN-LAST:event_botaoHomeTabelaActionPerformed
+
+    private void BotaoRegistrosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BotaoRegistrosActionPerformed
+        // TODO add your handling code here:
+        
+        cardLayout.show(getContentPane(),"registros");
+        carregarRegistros();
+        
+    }//GEN-LAST:event_BotaoRegistrosActionPerformed
+
+    private void TabelaRegistrosComponentShown(java.awt.event.ComponentEvent evt) {//GEN-FIRST:event_TabelaRegistrosComponentShown
+        // TODO add your handling code here:
+
+    }//GEN-LAST:event_TabelaRegistrosComponentShown
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+        /* Set the Nimbus look and feel */
+        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+         */
+        try {
+            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+            System.out.println("Falha ao carregar UI");
+        }
+        //</editor-fold>
+
+        /* Create and display the form */
+        java.awt.EventQueue.invokeLater(() -> new Principal(new Usuario()).setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BotaoAdmCadastrar;
+    private javax.swing.JButton BotaoCadastrar;
+    private javax.swing.JButton BotaoRegistros;
+    private javax.swing.JPanel CadastroPainel;
+    private javax.swing.JComboBox<String> ComboTipoUsuario;
+    private javax.swing.JPanel DevolucaoPainelBase;
+    private javax.swing.JPanel PainelCadastro;
+    private javax.swing.JPanel PainelGridBotoesChave;
+    private javax.swing.JPanel PanelDevolver;
+    private javax.swing.JPanel PanelSolicitar;
+    private javax.swing.JPanel PrincipalUsuarioPainelBase;
+    private javax.swing.JPanel RegistrosPainel;
+    private javax.swing.JPanel RegistrosPainelBase;
+    private javax.swing.JPanel SolicitacaoPainelBase;
+    private javax.swing.JTable TabelaRegistros;
+    private javax.swing.JButton botaoChaveAgropecuaria;
+    private javax.swing.JButton botaoChaveAlimentacao;
+    private javax.swing.JButton botaoChaveEngenharia;
+    private javax.swing.JButton botaoChaveHardware;
+    private javax.swing.JButton botaoChaveInformatica;
+    private javax.swing.JButton botaoChaveLab3;
+    private javax.swing.JButton botaoChaveLab5;
+    private javax.swing.JButton botaoChaveLab7;
+    private javax.swing.JButton botaoChaveQuimica;
+    private javax.swing.JButton botaoChaveQuimica2;
+    private javax.swing.JButton botaoChaveRecursosPesqueiros;
+    private javax.swing.JButton botaoDevoPegar;
+    private javax.swing.JButton botaoHomeCadastro;
+    private javax.swing.JButton botaoHomeDevo;
+    private javax.swing.JButton botaoHomeSoli;
+    private javax.swing.JButton botaoHomeTabela;
+    private javax.swing.JButton botaoSoliPegar;
+    private javax.swing.JPasswordField campoCadastroConfirmarSenha1;
+    private javax.swing.JTextField campoCadastroEmail;
+    private javax.swing.JTextField campoCadastroMatricula;
+    private javax.swing.JTextField campoCadastroNome;
+    private javax.swing.JPasswordField campoCadastroSenha;
+    private javax.swing.JTextField campoDevoMatricula;
+    private javax.swing.JTextField campoDevoNomeCompleto;
+    private javax.swing.JTextField campoSoliMatricula;
+    private javax.swing.JTextField campoSoliNomeCompleto;
+    private javax.swing.JScrollPane jScrollPane1;
+    // End of variables declaration//GEN-END:variables
+}
